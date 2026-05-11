@@ -1,0 +1,78 @@
+train_dataset:
+  dataset:
+    name: single-volume
+    args:
+      root_path: /workspace/SRNO_data/raw_data_excluding_2.5_cropped/GlassFibre_10um_tomo-A_recon
+      p_low: 0
+      p_high: 9124
+      repeat: 2000
+  wrapper:
+    name: sr-3d
+    args:
+      mode: synthetic_trilinear
+      inp_size: 24
+      scale_min: 1.0
+      scale_max: 2.0
+      split: train
+      split_seed: 42
+      train_frac: 0.6
+      val_frac: 0.2
+      test_frac: 0.2
+      buffer_size: 16
+      augment: true
+      noise_std_lr: 0.05
+      noise_std_hr: 0.025
+  batch_size: 1
+
+val_dataset:
+  dataset:
+    name: single-volume
+    args:
+      root_path: /workspace/SRNO_data/raw_data_excluding_2.5_cropped/GlassFibre_10um_tomo-A_recon
+      p_low: 0
+      p_high: 9124
+      repeat: 50
+  wrapper:
+    name: sr-3d
+    args:
+      mode: synthetic_trilinear
+      inp_size: 24
+      scale_min: 2.0
+      scale_max: 2.0
+      split: val
+      split_seed: 42
+      train_frac: 0.6
+      val_frac: 0.2
+      test_frac: 0.2
+      buffer_size: 16
+      augment: false
+      noise_std_lr: 0.05
+      noise_std_hr: 0.025
+  batch_size: 1
+
+data_norm:
+  inp: {sub: [0.5], div: [0.5]}
+  gt: {sub: [0.5], div: [0.5]}
+
+model:
+  name: sronet-3d
+  args:
+    encoder_spec:
+      name: edsr-baseline-3d
+      args:
+        n_colors: 1
+    width: 256
+    blocks: 16
+
+optimizer:
+  name: adam
+  args:
+    lr: 4.e-5
+
+epoch_max: 50
+warmup_step_lr:
+  multiplier: 5
+  total_epoch: 5
+
+epoch_val: 3
+epoch_save: 10
